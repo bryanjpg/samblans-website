@@ -1,0 +1,15 @@
+name = "samblans-website"
+type = "javascript"
+account_id = ""
+workers_dev = true
+route = ""
+zone_id = ""
+compatibility_date = "2025-03-02"
+
+[env.production]
+name = "samblans-website-prod"
+route = "samblans.com/*"
+zone_id = ""
+
+[[triggers.crons]]
+cron = "0 0 * * *"
