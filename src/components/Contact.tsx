@@ -1,150 +1,277 @@
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+
+const inputClass = 'input-neon w-full px-4 py-3 rounded-lg text-white text-sm font-space';
+const labelClass = 'block font-orbitron text-xs tracking-widest text-gray-400 mb-2 uppercase';
+
+interface ContactMethod {
+  icon: string;
+  title: string;
+  description: string;
+  value: string;
+  link: string;
+  color: 'cyan' | 'purple' | 'gradient';
+}
 
 export default function Contact() {
-  const contactMethods = [
+  const [focused, setFocused] = useState<string | null>(null);
+  const [msgSent, setMsgSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsgSent(true);
+    setTimeout(() => setMsgSent(false), 5000);
+  };
+
+  const contactMethods: ContactMethod[] = [
     {
-      icon: '💬',
-      title: 'Instagram DM',
-      description: 'Quick messages',
+      icon: '📸',
+      title: 'Instagram',
+      description: 'Quick DMs & social',
       value: '@samblans',
       link: 'https://instagram.com/samblans',
+      color: 'gradient',
     },
     {
       icon: '✉️',
-      title: 'Email',
-      description: 'Booking inquiries',
+      title: 'Booking Email',
+      description: 'General inquiries',
       value: 'booking@samblans.com',
       link: 'mailto:booking@samblans.com',
+      color: 'cyan',
     },
     {
-      icon: '🔗',
-      title: 'Booking Agent',
-      description: 'Professional inquiries',
+      icon: '🤝',
+      title: 'Management',
+      description: 'Professional bookings',
       value: 'agent@samblans.com',
       link: 'mailto:agent@samblans.com',
+      color: 'purple',
     },
   ];
 
+  const colorStyles = {
+    cyan: {
+      border: 'rgba(0, 240, 255, 0.2)',
+      hoverBorder: 'rgba(0, 240, 255, 0.5)',
+      glow: '0 0 30px rgba(0, 240, 255, 0.15)',
+      text: '#00f0ff',
+      bg: 'rgba(0, 240, 255, 0.04)',
+    },
+    purple: {
+      border: 'rgba(157, 0, 255, 0.2)',
+      hoverBorder: 'rgba(157, 0, 255, 0.5)',
+      glow: '0 0 30px rgba(157, 0, 255, 0.15)',
+      text: '#c060ff',
+      bg: 'rgba(157, 0, 255, 0.04)',
+    },
+    gradient: {
+      border: 'rgba(255, 255, 255, 0.08)',
+      hoverBorder: 'rgba(0, 240, 255, 0.35)',
+      glow: '0 0 30px rgba(0, 240, 255, 0.1)',
+      text: '#00f0ff',
+      bg: 'rgba(20, 20, 20, 0.8)',
+    },
+  };
+
+  const socialLinks = [
+    { icon: '📸', label: 'Instagram', href: 'https://instagram.com/samblans' },
+    { icon: '☁', label: 'SoundCloud', href: 'https://soundcloud.com/samblans' },
+    { icon: '𝕏', label: 'Twitter/X', href: 'https://twitter.com/samblans' },
+    { icon: '📺', label: 'YouTube', href: 'https://youtube.com/@samblans' },
+  ];
+
   return (
-    <div className="space-y-12">
-      {/* Contact Methods */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {contactMethods.map((method, index) => (
-          <motion.a
-            key={index}
-            href={method.link}
-            target={method.link.startsWith('http') ? '_blank' : undefined}
-            rel={method.link.startsWith('http') ? 'noopener noreferrer' : undefined}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
-            viewport={{ once: true }}
-            whileHover={{ scale: 1.05, boxShadow: '0 0 30px rgba(0, 240, 255, 0.5)' }}
-            className="bg-gradient-to-br from-gray-900 to-black border-2 border-cyan-900 border-opacity-50 rounded-lg p-6 text-center cursor-pointer group"
-          >
-            <div className="text-4xl mb-4">{method.icon}</div>
-            <h3 className="text-xl font-bold text-neon mb-2">{method.title}</h3>
-            <p className="text-gray-400 text-sm mb-3">{method.description}</p>
-            <p className="text-cyan-400 font-semibold group-hover:text-cyan-300 transition-colors">
-              {method.value}
-            </p>
-          </motion.a>
-        ))}
+    <div className="space-y-10">
+      {/* Contact method cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {contactMethods.map((method, i) => {
+          const s = colorStyles[method.color];
+          return (
+            <motion.a
+              key={i}
+              href={method.link}
+              target={method.link.startsWith('http') ? '_blank' : undefined}
+              rel={method.link.startsWith('http') ? 'noopener noreferrer' : undefined}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: i * 0.1 }}
+              viewport={{ once: true }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="relative rounded-xl p-6 text-center cursor-pointer group transition-all duration-300 block"
+              style={{
+                background: `linear-gradient(135deg, ${s.bg}, rgba(5, 5, 5, 0.98))`,
+                border: `1px solid ${s.border}`,
+              }}
+            >
+              <div
+                className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                style={{ boxShadow: s.glow, borderColor: s.hoverBorder }}
+              />
+
+              <div
+                className="w-14 h-14 rounded-full flex items-center justify-center text-2xl mx-auto mb-4"
+                style={{
+                  background: `${s.bg}`,
+                  border: `1px solid ${s.border}`,
+                  boxShadow: `0 0 20px ${s.bg}`,
+                }}
+              >
+                {method.icon}
+              </div>
+              <h3 className="font-orbitron text-sm font-bold mb-1" style={{ color: s.text }}>
+                {method.title}
+              </h3>
+              <p className="font-space text-xs text-gray-600 mb-3">{method.description}</p>
+              <p className="font-mono text-xs group-hover:text-white transition-colors" style={{ color: s.text }}>
+                {method.value}
+              </p>
+            </motion.a>
+          );
+        })}
       </div>
 
-      {/* Contact Form */}
+      {/* Divider */}
+      <div className="section-divider" />
+
+      {/* Contact form */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
         viewport={{ once: true }}
-        className="bg-gradient-to-br from-gray-900 to-black border-2 border-cyan-900 border-opacity-50 rounded-lg p-8"
+        className="rounded-2xl p-8 md:p-10"
+        style={{
+          background: 'linear-gradient(135deg, rgba(18, 18, 18, 0.95), rgba(8, 8, 8, 0.98))',
+          border: '1px solid rgba(0, 240, 255, 0.1)',
+        }}
       >
-        <h3 className="text-2xl font-bold text-neon mb-6 text-center">Send a Message</h3>
-        <form className="space-y-6">
+        <h3 className="font-orbitron text-xl font-bold mb-8 text-center">
+          <span style={{
+            background: 'linear-gradient(135deg, #00f0ff, #ffffff)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+          }}>
+            SEND A MESSAGE
+          </span>
+        </h3>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-cyan-400 font-semibold mb-2">Name</label>
-              <input
-                type="text"
-                className="w-full px-4 py-3 bg-gray-800 border border-cyan-900 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:shadow-neon transition-smooth"
-                placeholder="Your name"
-              />
-            </div>
-            <div>
-              <label className="block text-cyan-400 font-semibold mb-2">Email</label>
-              <input
-                type="email"
-                className="w-full px-4 py-3 bg-gray-800 border border-cyan-900 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:shadow-neon transition-smooth"
-                placeholder="your@email.com"
-              />
-            </div>
+            {[
+              { id: 'cName', name: 'cName', label: 'Name', type: 'text', placeholder: 'Your name' },
+              { id: 'cEmail', name: 'cEmail', label: 'Email', type: 'email', placeholder: 'your@email.com' },
+            ].map((f) => (
+              <div key={f.id} className="relative">
+                <label className={labelClass}>{f.label}</label>
+                <input
+                  type={f.type}
+                  name={f.name}
+                  onFocus={() => setFocused(f.id)}
+                  onBlur={() => setFocused(null)}
+                  className={inputClass}
+                  placeholder={f.placeholder}
+                />
+                <motion.div
+                  animate={{ scaleX: focused === f.id ? 1 : 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="absolute bottom-0 left-0 h-px w-full origin-left"
+                  style={{ background: 'linear-gradient(90deg, #00f0ff, #9d00ff)', boxShadow: '0 0 8px rgba(0, 240, 255, 0.8)' }}
+                />
+              </div>
+            ))}
           </div>
 
-          <div>
-            <label className="block text-cyan-400 font-semibold mb-2">Subject</label>
+          <div className="relative">
+            <label className={labelClass}>Subject</label>
             <input
               type="text"
-              className="w-full px-4 py-3 bg-gray-800 border border-cyan-900 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:shadow-neon transition-smooth"
+              name="subject"
+              onFocus={() => setFocused('subject')}
+              onBlur={() => setFocused(null)}
+              className={inputClass}
               placeholder="What's this about?"
+            />
+            <motion.div
+              animate={{ scaleX: focused === 'subject' ? 1 : 0 }}
+              transition={{ duration: 0.2 }}
+              className="absolute bottom-0 left-0 h-px w-full origin-left"
+              style={{ background: 'linear-gradient(90deg, #00f0ff, #9d00ff)', boxShadow: '0 0 8px rgba(0, 240, 255, 0.8)' }}
             />
           </div>
 
-          <div>
-            <label className="block text-cyan-400 font-semibold mb-2">Message</label>
+          <div className="relative">
+            <label className={labelClass}>Message</label>
             <textarea
+              name="message"
               rows={5}
-              className="w-full px-4 py-3 bg-gray-800 border border-cyan-900 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:shadow-neon transition-smooth resize-none"
+              onFocus={() => setFocused('message')}
+              onBlur={() => setFocused(null)}
+              className={`${inputClass} resize-none`}
               placeholder="Your message..."
+            />
+            <motion.div
+              animate={{ scaleX: focused === 'message' ? 1 : 0 }}
+              transition={{ duration: 0.2 }}
+              className="absolute bottom-0 left-0 h-px w-full origin-left"
+              style={{ background: 'linear-gradient(90deg, #00f0ff, #9d00ff)', boxShadow: '0 0 8px rgba(0, 240, 255, 0.8)' }}
             />
           </div>
 
           <motion.button
             type="submit"
-            whileHover={{ scale: 1.02, boxShadow: '0 0 30px rgba(0, 240, 255, 0.8)' }}
+            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full py-3 bg-gradient-to-r from-cyan-600 to-blue-600 text-black font-bold rounded-lg hover:from-cyan-500 hover:to-blue-500 transition-smooth shadow-neon"
+            className="btn-primary w-full py-4 rounded-lg text-sm"
           >
-            SEND MESSAGE
+            SEND MESSAGE →
           </motion.button>
+
+          {msgSent && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              className="p-4 rounded-lg text-center font-orbitron text-xs tracking-wider"
+              style={{
+                background: 'rgba(0, 240, 255, 0.05)',
+                border: '1px solid rgba(0, 240, 255, 0.3)',
+                color: '#00f0ff',
+              }}
+            >
+              ✓ MESSAGE SENT
+            </motion.div>
+          )}
         </form>
       </motion.div>
 
-      {/* Social Links */}
+      {/* Social links */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
         transition={{ duration: 0.8 }}
         viewport={{ once: true }}
-        className="flex justify-center gap-6 pt-8"
+        className="flex justify-center gap-4 flex-wrap"
       >
-        <motion.a
-          href="https://instagram.com/samblans"
-          target="_blank"
-          rel="noopener noreferrer"
-          whileHover={{ scale: 1.2 }}
-          className="text-3xl text-cyan-400 hover:text-cyan-300 transition-colors"
-        >
-          📷
-        </motion.a>
-        <motion.a
-          href="https://soundcloud.com/samblans"
-          target="_blank"
-          rel="noopener noreferrer"
-          whileHover={{ scale: 1.2 }}
-          className="text-3xl text-cyan-400 hover:text-cyan-300 transition-colors"
-        >
-          🎵
-        </motion.a>
-        <motion.a
-          href="https://twitter.com/samblans"
-          target="_blank"
-          rel="noopener noreferrer"
-          whileHover={{ scale: 1.2 }}
-          className="text-3xl text-cyan-400 hover:text-cyan-300 transition-colors"
-        >
-          𝕏
-        </motion.a>
+        {socialLinks.map((social) => (
+          <motion.a
+            key={social.label}
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.1, y: -3 }}
+            whileTap={{ scale: 0.95 }}
+            className="w-12 h-12 rounded-xl flex items-center justify-center text-xl transition-all duration-300"
+            title={social.label}
+            style={{
+              background: 'rgba(20, 20, 20, 0.8)',
+              border: '1px solid rgba(255, 255, 255, 0.07)',
+            }}
+          >
+            {social.icon}
+          </motion.a>
+        ))}
       </motion.div>
     </div>
   );

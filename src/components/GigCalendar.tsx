@@ -7,106 +7,185 @@ interface Gig {
   venue: string;
   city: string;
   country: string;
+  countryFlag: string;
   time: string;
-  daysUntil: number;
+  type: string;
+  featured?: boolean;
+}
+
+interface TimeLeft {
+  days: number;
+  hours: number;
+  minutes: number;
+}
+
+function getTimeLeft(date: Date): TimeLeft {
+  const diff = date.getTime() - Date.now();
+  return {
+    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+    minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+  };
+}
+
+function CountdownTimer({ date }: { date: Date }) {
+  const [timeLeft, setTimeLeft] = useState(getTimeLeft(date));
+
+  useEffect(() => {
+    const timer = setInterval(() => setTimeLeft(getTimeLeft(date)), 60000);
+    return () => clearInterval(timer);
+  }, [date]);
+
+  return (
+    <div className="flex gap-3 items-center">
+      {[
+        { val: timeLeft.days, label: 'D' },
+        { val: timeLeft.hours, label: 'H' },
+        { val: timeLeft.minutes, label: 'M' },
+      ].map(({ val, label }) => (
+        <div key={label} className="text-center">
+          <div
+            className="font-mono text-xl font-bold"
+            style={{
+              color: '#00f0ff',
+              textShadow: '0 0 10px rgba(0, 240, 255, 0.8)',
+            }}
+          >
+            {String(val).padStart(2, '0')}
+          </div>
+          <div className="font-mono text-[10px] text-gray-600 tracking-widest">{label}</div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export default function GigCalendar() {
   const [gigs, setGigs] = useState<Gig[]>([]);
 
   useEffect(() => {
-    // Sample upcoming gigs
     const today = new Date();
-    const sampleGigs: Gig[] = [
-      {
-        id: 1,
-        date: new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
-        venue: 'Café de Dokter',
-        city: 'Amsterdam',
-        country: 'Netherlands',
-        time: '23:00 - 04:00',
-        daysUntil: 7,
-      },
-      {
-        id: 2,
-        date: new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000),
-        venue: 'Berghain',
-        city: 'Berlin',
-        country: 'Germany',
-        time: '22:00 - 06:00',
-        daysUntil: 14,
-      },
-      {
-        id: 3,
-        date: new Date(today.getTime() + 21 * 24 * 60 * 60 * 1000),
-        venue: 'Fabric',
-        city: 'London',
-        country: 'United Kingdom',
-        time: '23:00 - 05:00',
-        daysUntil: 21,
-      },
-      {
-        id: 4,
-        date: new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000),
-        venue: 'Awakenings Festival',
-        city: 'Amsterdam',
-        country: 'Netherlands',
-        time: '18:00 - 23:00',
-        daysUntil: 30,
-      },
-    ];
+    const d = (days: number) => new Date(today.getTime() + days * 86400000);
 
-    setGigs(sampleGigs);
+    setGigs([
+      { id: 1, date: d(5), venue: 'De School', city: 'Amsterdam', country: 'Netherlands', countryFlag: '🇳🇱', time: '23:00 – 05:00', type: 'Club Night', featured: true },
+      { id: 2, date: d(12), venue: 'Berghain', city: 'Berlin', country: 'Germany', countryFlag: '🇩🇪', time: '00:00 – 06:00', type: 'Club Night', featured: true },
+      { id: 3, date: d(19), venue: 'fabric', city: 'London', country: 'United Kingdom', countryFlag: '🇬🇧', time: '22:00 – 05:00', type: 'Club Night' },
+      { id: 4, date: d(28), venue: 'Awakenings Festival', city: 'Amsterdam', country: 'Netherlands', countryFlag: '🇳🇱', time: '16:00 – 23:00', type: 'Festival' },
+      { id: 5, date: d(45), venue: 'Tresor', city: 'Berlin', country: 'Germany', countryFlag: '🇩🇪', time: '23:00 – 07:00', type: 'Club Night' },
+      { id: 6, date: d(60), venue: 'Sonar Festival', city: 'Barcelona', country: 'Spain', countryFlag: '🇪🇸', time: '01:00 – 06:00', type: 'Festival' },
+    ]);
   }, []);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
       {gigs.map((gig, index) => (
         <motion.div
           key={gig.id}
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: index * 0.1 }}
+          transition={{ duration: 0.6, delay: index * 0.08 }}
           viewport={{ once: true }}
-          whileHover={{ scale: 1.05, boxShadow: '0 0 30px rgba(0, 240, 255, 0.5)' }}
-          className="relative bg-gradient-to-br from-gray-900 to-black border-2 border-cyan-900 border-opacity-50 rounded-lg p-6 overflow-hidden group cursor-pointer"
+          whileHover={{ y: -6, scale: 1.02 }}
+          className="relative group rounded-xl overflow-hidden cursor-pointer transition-all duration-300"
+          style={{
+            background: gig.featured
+              ? 'linear-gradient(135deg, rgba(0, 240, 255, 0.08) 0%, rgba(157, 0, 255, 0.06) 100%)'
+              : 'linear-gradient(135deg, rgba(20, 20, 20, 0.95) 0%, rgba(10, 10, 10, 0.98) 100%)',
+            border: gig.featured
+              ? '1px solid rgba(0, 240, 255, 0.25)'
+              : '1px solid rgba(255, 255, 255, 0.06)',
+          }}
         >
-          {/* Countdown badge */}
-          <div className="absolute top-4 right-4 bg-cyan-600 text-black font-bold px-3 py-1 rounded-full text-sm">
-            {gig.daysUntil}d
-          </div>
+          {/* Hover glow */}
+          <div
+            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-400 pointer-events-none"
+            style={{
+              boxShadow: gig.featured
+                ? 'inset 0 0 40px rgba(0, 240, 255, 0.08), 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 240, 255, 0.2)'
+                : 'inset 0 0 30px rgba(0, 240, 255, 0.05), 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 25px rgba(0, 240, 255, 0.1)',
+            }}
+          />
 
-          {/* Gig details */}
-          <div className="relative z-10">
-            <h3 className="text-xl font-bold text-neon mb-2">{gig.venue}</h3>
+          {/* Featured badge */}
+          {gig.featured && (
+            <div
+              className="absolute top-0 right-0 px-3 py-1 text-[10px] font-orbitron font-bold tracking-widest"
+              style={{
+                background: 'linear-gradient(135deg, rgba(0, 240, 255, 0.3), rgba(157, 0, 255, 0.3))',
+                color: '#00f0ff',
+              }}
+            >
+              FEATURED
+            </div>
+          )}
 
-            <div className="space-y-2 text-gray-300 text-sm mb-4">
-              <p className="flex items-center">
-                <span className="text-cyan-400 mr-2">📍</span>
-                {gig.city}, {gig.country}
-              </p>
-              <p className="flex items-center">
-                <span className="text-cyan-400 mr-2">🕐</span>
-                {gig.date.toLocaleDateString('en-US', {
-                  weekday: 'short',
-                  month: 'short',
-                  day: 'numeric',
-                })}
-                {' '}• {gig.time}
-              </p>
+          <div className="p-6">
+            {/* Date header */}
+            <div className="flex items-start justify-between mb-5">
+              <div>
+                <p
+                  className="font-orbitron text-xs tracking-[0.3em] mb-1"
+                  style={{ color: gig.featured ? '#00f0ff' : '#666' }}
+                >
+                  {gig.type.toUpperCase()}
+                </p>
+                <p className="font-space text-xs text-gray-500">
+                  {gig.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                </p>
+              </div>
+              <CountdownTimer date={gig.date} />
             </div>
 
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="w-full py-2 bg-cyan-600 text-black font-semibold rounded-lg hover:bg-cyan-500 transition-smooth"
+            {/* Divider */}
+            <div
+              className="h-px mb-5"
+              style={{
+                background: gig.featured
+                  ? 'linear-gradient(90deg, rgba(0, 240, 255, 0.4), transparent)'
+                  : 'rgba(255, 255, 255, 0.05)',
+              }}
+            />
+
+            {/* Venue */}
+            <h3
+              className="font-orbitron text-lg font-bold mb-1 leading-tight"
+              style={{
+                color: gig.featured ? '#ffffff' : '#e0e0e0',
+                textShadow: gig.featured ? '0 0 20px rgba(0, 240, 255, 0.3)' : 'none',
+              }}
             >
-              DETAILS
+              {gig.venue}
+            </h3>
+
+            <div className="flex items-center gap-2 mb-3">
+              <span>{gig.countryFlag}</span>
+              <span className="font-space text-sm text-gray-400">{gig.city}, {gig.country}</span>
+            </div>
+
+            <div className="flex items-center gap-2 mb-5">
+              <span className="text-xs opacity-50">⏰</span>
+              <span className="font-mono text-xs text-gray-500">{gig.time}</span>
+            </div>
+
+            {/* Ticket button */}
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              className="w-full py-2.5 rounded-lg font-orbitron text-xs tracking-widest transition-all duration-300"
+              style={{
+                background: gig.featured
+                  ? 'linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(157, 0, 255, 0.1))'
+                  : 'rgba(255, 255, 255, 0.03)',
+                border: gig.featured
+                  ? '1px solid rgba(0, 240, 255, 0.4)'
+                  : '1px solid rgba(255, 255, 255, 0.08)',
+                color: gig.featured ? '#00f0ff' : '#888',
+              }}
+            >
+              GET TICKETS →
             </motion.button>
           </div>
-
-          {/* Glow effect on hover */}
-          <div className="absolute inset-0 bg-gradient-to-br from-cyan-600 to-blue-600 opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
         </motion.div>
       ))}
     </div>
